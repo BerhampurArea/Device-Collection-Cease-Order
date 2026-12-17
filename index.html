@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a8a">
+<title>Device Details - Cease Order</title>
+<style>
+  :root{
+    --blue:#0b2a8a; --blue-2:#1c47d1; --ink:#14192b; --muted:#5b6479;
+    --line:#d5dbea; --bg:#eef1f8; --card:#fff; --ok:#0a7d4b; --err:#b3261e; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Oriya",sans-serif;
+    padding-bottom:env(safe-area-inset-bottom)}
+  header{background:var(--blue);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px}
+  header h1{margin:0;font-size:1.3rem;font-weight:700;letter-spacing:.2px}
+  header p{margin:4px 0 0;font-size:.9rem;opacity:.85}
+  main{max-width:520px;margin:-12px auto 0;padding:0 14px 40px}
+  form{background:var(--card);border-radius:14px;padding:18px 16px 20px;
+    box-shadow:0 1px 3px rgba(11,42,138,.12);border:1px solid var(--line)}
+  .field{margin-bottom:18px}
+  label,.lbl{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
+  .req::after{content:" *";color:var(--err)}
+  input[type=text],select{width:100%;font:inherit;padding:13px 12px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink);min-height:48px;appearance:none;-webkit-appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 21px,calc(100% - 14px) 21px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+  input:focus,select:focus{outline:3px solid rgba(28,71,209,.28);border-color:var(--blue-2)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{margin:0;text-align:center;padding:13px 0;border:1.5px solid var(--line);border-radius:10px;
+    font-weight:700;cursor:pointer;min-height:48px;background:#fff}
+  .seg input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}
+  .seg input:focus-visible+label{outline:3px solid rgba(28,71,209,.35);outline-offset:2px}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:5px}
+  .err{font-size:.82rem;color:var(--err);margin-top:5px;display:none}
+  .invalid input[type=text],.invalid select{border-color:var(--err)}
+  .invalid .seg label{border-color:var(--err)}
+  .invalid .err{display:block}
+  #otherWrap{display:none}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:52px;width:100%;cursor:pointer}
+  .primary{background:var(--blue-2);color:#fff}
+  .primary:disabled{opacity:.6}
+  .ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);margin-top:10px}
+  #queueNote{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6e0;color:var(--warn);font-size:.88rem}
+  #done{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 16px;
+    box-shadow:0 1px 3px rgba(11,42,138,.12)}
+  #done h2{margin:0 0 6px;color:var(--ok);font-size:1.15rem}
+  #done p{margin:0 0 16px;color:var(--muted)}
+  .count{font-size:.85rem;color:var(--muted);text-align:center;margin-top:14px}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#e8ecf8;--muted:#9aa5c2;--line:#2c3550;--bg:#0c1122;--card:#141b33}
+    input[type=text],select,.seg label,.ghost{background:#0f1630;color:var(--ink)}
+    #queueNote{background:#2b2410;color:#f2c76a}
+    .ghost{color:#9db6ff;border-color:#9db6ff}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Device Details - Cease Order</h1>
+  <p>Record every device picked up</p>
+</header>
+
+<main>
+  <form id="f" novalidate autocomplete="off">
+    <div class="field" data-f="jpId">
+      <label for="jpId" class="req">JP ID</label>
+      <input type="text" id="jpId" name="jpId" inputmode="text" autocapitalize="characters" required>
+      <div class="err">Enter the JP ID.</div>
+    </div>
+
+    <div class="field" data-f="mjc">
+      <label for="mjc" class="req">MJC</label>
+      <select id="mjc" name="mjc" required>
+        <option value="">Select MJC</option>
+        <option>Berhampur</option><option>Bhawanipatna</option><option>Jeypore</option><option>Rayagada</option>
+        <option>Sunabeda</option><option>Balangir</option><option>Khurdha</option><option>Jatani</option>
+      </select>
+      <div class="err">Select the MJC.</div>
+    </div>
+
+    <div class="field" data-f="category">
+      <span class="lbl req">Category</span>
+      <div class="seg" role="radiogroup" aria-label="Category">
+        <input type="radio" name="category" id="c1" value="ODU"><label for="c1">ODU</label>
+        <input type="radio" name="category" id="c2" value="IDU"><label for="c2">IDU</label>
+        <input type="radio" name="category" id="c3" value="STB"><label for="c3">STB</label>
+      </div>
+      <div class="err">Choose a category.</div>
+    </div>
+
+    <div class="field" data-f="rsn">
+      <label for="rsn" class="req">Device RSN No</label>
+      <input type="text" id="rsn" name="rsn" inputmode="text" autocapitalize="characters" spellcheck="false" required>
+      <div class="hint">Type it carefully. Spaces are removed automatically.</div>
+      <div class="err">Enter the Device RSN No.</div>
+    </div>
+
+    <div class="field" data-f="deviceWith">
+      <label for="deviceWith" class="req">Device with</label>
+      <select id="deviceWith" name="deviceWith" required>
+        <option value="">Select who holds the device</option>
+        <option>JP-JPAM / JPM</option><option>JC SCM</option><option>Partner</option>
+        <option>Secondary Agent</option><option>JFE</option><option>DRS</option><option>Other</option>
+      </select>
+      <div class="err">Select who the device is with.</div>
+    </div>
+
+    <div class="field" data-f="otherDetail" id="otherWrap">
+      <label for="otherDetail" class="req">Specify other</label>
+      <input type="text" id="otherDetail" name="otherDetail">
+      <div class="err">Specify who the device is with.</div>
+    </div>
+
+    <div class="field" data-f="capturedBy">
+      <label for="capturedBy" class="req">Details Captured by</label>
+      <input type="text" id="capturedBy" name="capturedBy" autocomplete="name" required>
+      <div class="err">Enter your name.</div>
+    </div>
+
+    <button type="submit" class="primary" id="btn">Submit details</button>
+    <div id="queueNote"></div>
+  </form>
+
+  <section id="done" aria-live="polite">
+    <h2>Details submitted</h2>
+    <p id="doneMsg"></p>
+    <button type="button" class="primary" id="again">Add another device</button>
+    <button type="button" class="ghost" id="fresh">Start a new JP ID</button>
+  </section>
+  <div class="count" id="count"></div>
+</main>
+
+<script>
+/* ====== PASTE YOUR APPS SCRIPT WEB APP URL HERE (ends with /exec) ====== */
+const SCRIPT_URL = "PASTE_WEB_APP_URL_HERE";
+/* ======================================================================= */
+
+const $ = id => document.getElementById(id);
+const form = $("f"), btn = $("btn");
+const QUEUE_KEY = "cease_queue_v1", KEEP_KEY = "cease_keep_v1", COUNT_KEY = "cease_count_v1";
+let submitting = false;
+
+const loadQ = () => { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; } };
+const saveQ = q => { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) {} };
+
+function refreshCount(){
+  let n = 0; try { n = +localStorage.getItem(COUNT_KEY) || 0; } catch (e) {}
+  $("count").textContent = n ? n + " device" + (n > 1 ? "s" : "") + " submitted from this phone" : "";
+}
+function bump(){ try { localStorage.setItem(COUNT_KEY, (+localStorage.getItem(COUNT_KEY) || 0) + 1); } catch (e) {} refreshCount(); }
+
+function showQueue(){
+  const n = loadQ().length, el = $("queueNote");
+  el.style.display = n ? "block" : "none";
+  el.textContent = n ? n + " entr" + (n > 1 ? "ies are" : "y is") + " saved on this phone and will upload when the internet is back." : "";
+}
+
+async function send(payload){
+  await fetch(SCRIPT_URL, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+}
+
+async function flush(){
+  if (!navigator.onLine || SCRIPT_URL.indexOf("PASTE_") === 0) return;
+  let q = loadQ();
+  while (q.length) {
+    try { await send(q[0]); q.shift(); saveQ(q); bump(); }
+    catch (e) { break; }
+  }
+  showQueue();
+}
+
+$("deviceWith").addEventListener("change", () => {
+  const other = $("deviceWith").value === "Other";
+  $("otherWrap").style.display = other ? "block" : "none";
+  if (!other) $("otherDetail").value = "";
+});
+
+$("rsn").addEventListener("input", e => { e.target.value = e.target.value.replace(/\s+/g, "").toUpperCase(); });
+
+function val(name){
+  if (name === "category") { const c = form.querySelector('input[name=category]:checked'); return c ? c.value : ""; }
+  return $(name).value.trim();
+}
+function validate(){
+  const need = ["jpId","mjc","category","rsn","deviceWith","capturedBy"];
+  if (val("deviceWith") === "Other") need.push("otherDetail");
+  let first = null;
+  document.querySelectorAll(".field").forEach(f => f.classList.remove("invalid"));
+  need.forEach(n => {
+    if (!val(n)) {
+      const f = form.querySelector('[data-f="' + n + '"]');
+      f.classList.add("invalid"); if (!first) first = f;
+    }
+  });
+  if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+  return true;
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (submitting || !validate()) return;
+  if (SCRIPT_URL.indexOf("https://script.google.com/macros/s/AKfycbybZ9f1k0NYlzNlpOyCPinBOAC-ULANBBrxn926ryllHVGnk2wxZ97oZiiY_3-AQfJ2/exec") === 0) { alert("Setup incomplete: add the Apps Script web app URL in index.html."); return; }
+  submitting = true; btn.disabled = true; btn.textContent = "Submitting…";
+
+  const payload = {
+    jpId: val("jpId"), mjc: val("mjc"), category: val("category"),
+    rsn: val("rsn").toUpperCase(), deviceWith: val("deviceWith"),
+    otherDetail: val("otherDetail"), capturedBy: val("capturedBy"),
+    clientTime: new Date().toISOString()
+  };
+
+  let sent = false;
+  try { if (!navigator.onLine) throw 0; await send(payload); sent = true; }
+  catch (err) { const q = loadQ(); q.push(payload); saveQ(q); }
+
+  try { localStorage.setItem(KEEP_KEY, JSON.stringify({
+    jpId: payload.jpId, mjc: payload.mjc, deviceWith: payload.deviceWith,
+    otherDetail: payload.otherDetail, capturedBy: payload.capturedBy })); } catch (x) {}
+
+  if (sent) bump();
+  $("doneMsg").textContent = sent
+    ? "RSN " + payload.rsn + " (" + payload.category + ") recorded."
+    : "No internet. RSN " + payload.rsn + " is saved on this phone and will upload automatically.";
+  form.style.display = "none"; $("done").style.display = "block";
+  showQueue(); window.scrollTo(0, 0);
+  submitting = false; btn.disabled = false; btn.textContent = "Submit details";
+});
+
+function reopen(keep){
+  form.reset();
+  document.querySelectorAll(".field").forEach(f => f.classList.remove("invalid"));
+  $("otherWrap").style.display = "none";
+  if (keep) {
+    try {
+      const k = JSON.parse(localStorage.getItem(KEEP_KEY) || "{}");
+      ["jpId","mjc","deviceWith","otherDetail","capturedBy"].forEach(n => { if (k[n]) $(n).value = k[n]; });
+      if (k.deviceWith === "Other") $("otherWrap").style.display = "block";
+    } catch (e) {}
+  } else {
+    try { const k = JSON.parse(localStorage.getItem(KEEP_KEY) || "{}"); if (k.capturedBy) $("capturedBy").value = k.capturedBy; if (k.mjc) $("mjc").value = k.mjc; } catch (e) {}
+  }
+  $("done").style.display = "none"; form.style.display = "block";
+  (keep ? $("rsn") : $("jpId")).focus();
+}
+$("again").onclick = () => reopen(true);
+$("fresh").onclick = () => reopen(false);
+
+window.addEventListener("online", flush);
+refreshCount(); showQueue(); flush();
+// Pre-fill name and MJC on later visits
+try { const k = JSON.parse(localStorage.getItem(KEEP_KEY) || "{}"); if (k.capturedBy) $("capturedBy").value = k.capturedBy; if (k.mjc) $("mjc").value = k.mjc; } catch (e) {}
+</script>
+</body>
+</html>
