@@ -124,6 +124,7 @@
     </div>
 
     <button type="submit" class="primary" id="btn">Submit details</button>
+    <div id="errBox" style="display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fde8e6;color:#b3261e;font-size:.88rem"></div>
     <div id="queueNote"></div>
   </form>
 
@@ -138,7 +139,7 @@
 
 <script>
 /* ====== PASTE YOUR APPS SCRIPT WEB APP URL HERE (ends with /exec) ====== */
-const SCRIPT_URL = "PASTE_WEB_APP_URL_HERE";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybZ9f1k0NYlzNlpOyCPinBOAC-ULANBBrxn926ryllHVGnk2wxZ97oZiiY_3-AQfJ2/exec";
 /* ======================================================================= */
 
 const $ = id => document.getElementById(id);
@@ -162,11 +163,16 @@ function showQueue(){
 }
 
 async function send(payload){
-  await fetch(SCRIPT_URL, {
-    method: "POST", mode: "no-cors",
+  const r = await fetch(SCRIPT_URL, {
+    method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
+  let j;
+  try { j = await r.json(); }
+  catch (e) { const er = new Error("Server did not return JSON. Check the web app is deployed with access: Anyone."); er.kind = "net"; throw er; }
+  if (!j.ok) { const er = new Error(j.error || "Server rejected the entry"); er.kind = "server"; throw er; }
+  return j;
 }
 
 async function flush(){
@@ -209,7 +215,7 @@ function validate(){
 form.addEventListener("submit", async e => {
   e.preventDefault();
   if (submitting || !validate()) return;
-  if (SCRIPT_URL.indexOf("https://script.google.com/macros/s/AKfycbybZ9f1k0NYlzNlpOyCPinBOAC-ULANBBrxn926ryllHVGnk2wxZ97oZiiY_3-AQfJ2/exec") === 0) { alert("Setup incomplete: add the Apps Script web app URL in index.html."); return; }
+  if (SCRIPT_URL.indexOf("PASTE_") === 0) { alert("Setup incomplete: add the Apps Script web app URL in index.html."); return; }
   submitting = true; btn.disabled = true; btn.textContent = "Submitting…";
 
   const payload = {
@@ -219,9 +225,19 @@ form.addEventListener("submit", async e => {
     clientTime: new Date().toISOString()
   };
 
-  let sent = false;
-  try { if (!navigator.onLine) throw 0; await send(payload); sent = true; }
-  catch (err) { const q = loadQ(); q.push(payload); saveQ(q); }
+  let sent = false, errMsg = "";
+  $("errBox").style.display = "none";
+  try { if (!navigator.onLine) { const er = new Error("No internet connection."); er.kind = "net"; throw er; } await send(payload); sent = true; }
+  catch (err) {
+    errMsg = err && err.message ? err.message : String(err);
+    if (!err || err.kind !== "server") { const q = loadQ(); q.push(payload); saveQ(q); }
+    else {
+      $("errBox").textContent = "Not saved: " + errMsg;
+      $("errBox").style.display = "block";
+      submitting = false; btn.disabled = false; btn.textContent = "Submit details";
+      return;
+    }
+  }
 
   try { localStorage.setItem(KEEP_KEY, JSON.stringify({
     jpId: payload.jpId, mjc: payload.mjc, deviceWith: payload.deviceWith,
@@ -230,7 +246,7 @@ form.addEventListener("submit", async e => {
   if (sent) bump();
   $("doneMsg").textContent = sent
     ? "RSN " + payload.rsn + " (" + payload.category + ") recorded."
-    : "No internet. RSN " + payload.rsn + " is saved on this phone and will upload automatically.";
+    : "Could not reach the server (" + errMsg + "). RSN " + payload.rsn + " is saved on this phone and will retry automatically.";
   form.style.display = "none"; $("done").style.display = "block";
   showQueue(); window.scrollTo(0, 0);
   submitting = false; btn.disabled = false; btn.textContent = "Submit details";
